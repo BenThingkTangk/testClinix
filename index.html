@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ClinixAI Paradigm Shift - Live Demo</title>
+    <style>
+        :root {
+            --color-bg-primary: #0f172a;
+            --color-bg-secondary: #1e293b;
+            --color-bg-tertiary: #334155;
+            --color-text-primary: #f1f5f9;
+            --color-text-secondary: #cbd5e1;
+            --color-accent: #38bdf8;
+            --color-success: #10b981;
+            --color-warning: #f59e0b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+            color: var(--color-text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding: 2rem;
+            background: rgba(30, 41, 59, 0.6);
+            border-radius: 16px;
+            backdrop-filter: blur(10px);
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            background: linear-gradient(135deg, #38bdf8 0%, #818cf8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem;
+        }
+
+        .header p {
+            font-size: 1.25rem;
+            color: var(--color-text-secondary);
+        }
+
+        .demo-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .panel {
+            background: var(--color-bg-secondary);
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .panel h2 {
+            color: var(--color-accent);
+            margin-bottom: 1.5rem;
+            font-size: 1.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .old-way {
+            border-left: 4px solid #ef4444;
+        }
+
+        .new-way {
+            border-left: 4px solid var(--color-success);
+        }
+
+        .simulation-area {
+            background: var(--color-bg-tertiary);
+            border-radius: 8px;
+            padding: 1.5rem;
+            min-height: 400px;
+            margin-bottom: 1rem;
+        }
+
+        .btn {
+            background: var(--color-accent);
+            color: var(--color-bg-primary);
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .btn:hover {
+            background: #0ea5e9;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(56, 189, 248, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .typing-text {
+            font-family: 'Courier New', monospace;
+            line-height: 1.8;
+            color: var(--color-text-secondary);
+        }
+
+        .loading-bar {
+            width: 100%;
+            height: 8px;
+            background: var(--color-bg-tertiary);
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+
+        .loading-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--color-accent), #818cf8);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .output-box {
+            background: var(--color-bg-primary);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-top: 1rem;
+            border: 1px solid var(--color-accent);
+        }
+
+        .output-box h3 {
+            color: var(--color-accent);
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+        }
+
+        .code-item {
+            display: inline-block;
+            background: rgba(56, 189, 248, 0.1);
+            color: var(--color-accent);
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            margin: 0.25rem;
+            font-family: monospace;
+            font-size: 0.9rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin: 3rem 0;
+        }
+
+        .stat-card {
+            background: var(--color-bg-secondary);
+            padding: 2rem;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+        }
+
+        .stat-value {
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--color-accent);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: var(--color-text-secondary);
+            font-size: 1rem;
+        }
+
+        .timeline {
+            position: relative;
+            padding: 2rem 0;
+        }
+
+        .timeline-item {
+            display: flex;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+            opacity: 0;
+            transform: translateX(-20px);
+            transition: all 0.5s ease;
+        }
+
+        .timeline-item.active {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .timeline-dot {
+            width: 20px;
+            height: 20px;
+            background: var(--color-accent);
+            border-radius: 50%;
+            flex-shrink: 0;
+            margin-top: 0.25rem;
+        }
+
+        .timeline-content {
+            flex: 1;
+        }
+
+        .timeline-content h4 {
+            color: var(--color-accent);
+            margin-bottom: 0.5rem;
+        }
+
+        .audio-wave {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            height: 60px;
+            margin: 1rem 0;
+        }
+
+        .audio-bar {
+            width: 6px;
+            background: var(--color-accent);
+            border-radius: 3px;
+            animation: wave 1s ease-in-out infinite;
+        }
+
+        .audio-bar:nth-child(1) { animation-delay: 0s; }
+        .audio-bar:nth-child(2) { animation-delay: 0.1s; }
+        .audio-bar:nth-child(3) { animation-delay: 0.2s; }
+        .audio-bar:nth-child(4) { animation-delay: 0.3s; }
+        .audio-bar:nth-child(5) { animation-delay: 0.4s; }
+        .audio-bar:nth-child(6) { animation-delay: 0.3s; }
+        .audio-bar:nth-child(7) { animation-delay: 0.2s; }
+        .audio-bar:nth-child(8) { animation-delay: 0.1s; }
+
+        @keyframes wave {
+            0%, 100% { height: 20px; }
+            50% { height: 50px; }
+        }
+
+        .pulse {
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .comparison-table {
+            width: 100%;
+            margin: 2rem 0;
+            border-collapse: collapse;
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--color-bg-tertiary);
+        }
+
+        .comparison-table th {
+            background: var(--color-bg-tertiary);
+            color: var(--color-accent);
+            font-weight: 600;
+        }
+
+        .checkmark {
+            color: var(--color-success);
+            font-size: 1.5rem;
+        }
+
+        .crossmark {
+            color: #ef4444;
+            font-size: 1.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .demo-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>ClinixAI Paradigm Shift</h1>
+            <p>Watch Healthcare Documentation Transform in Real-Time</p>
+        </div>
+
+        <div class="demo-container">
+            <!-- Old Way Panel -->
+            <div class="panel old-way">
+                <h2>⏰ The Old Way: Manual Documentation</h2>
+                <div class="simulation-area" id="oldWayArea">
+                    <p style="color: #ef4444; font-weight: 600;">Physician manually typing notes...</p>
+                    <div class="typing-text" id="oldWayText"></div>
+                </div>
+                <button class="btn" onclick="startOldWayDemo()" id="oldWayBtn">Start Old Way Demo</button>
+                <div id="oldWayStats" style="margin-top: 1rem; display: none;">
+                    <p style="color: #f59e0b;">⚠️ Time Elapsed: <span id="oldWayTime">0</span> seconds</p>
+                    <p style="color: #ef4444;">❌ Physician frustrated, multitasking</p>
+                </div>
+            </div>
+
+            <!-- New Way Panel -->
+            <div class="panel new-way">
+                <h2>✨ The New Way: ClinixAI Ambient Intelligence</h2>
+                <div class="simulation-area" id="newWayArea">
+                    <p style="color: var(--color-success); font-weight: 600;">AI listening to conversation...</p>
+                    <div class="audio-wave" id="audioWave" style="display: none;">
+                        <div class="audio-bar"></div>
+                        <div class="audio-bar"></div>
+                        <div class="audio-bar"></div>
+                        <div class="audio-bar"></div>
+                        <div class="audio-bar"></div>
+                        <div class="audio-bar"></div>
+                        <div class="audio-bar"></div>
+                        <div class="audio-bar"></div>
+                    </div>
+                    <div id="newWayContent"></div>
+                </div>
+                <button class="btn" onclick="startNewWayDemo()" id="newWayBtn">Start ClinixAI Demo</button>
+                <div id="newWayStats" style="margin-top: 1rem; display: none;">
+                    <p style="color: var(--color-success);">✅ Auto-generated in: <span id="newWayTime">0</span> seconds</p>
+                    <p style="color: var(--color-success);">✨ Physician focused on patient care</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Timeline Section -->
+        <div class="panel">
+            <h2>The Transformation Process</h2>
+            <div class="timeline" id="timeline">
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <h4>Patient Consultation Begins</h4>
+                        <p>Physician starts ClinixAI recording with one tap</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <h4>Ambient AI Captures Conversation</h4>
+                        <p>Natural dialogue between physician and patient recorded securely</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <h4>Real-Time Processing</h4>
+                        <p>AI extracts symptoms, diagnoses, procedures, and treatment plans</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <h4>Structured SOAP Note Generated</h4>
+                        <p>Complete clinical documentation in preferred format</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <h4>Auto-Coding Engine Activates</h4>
+                        <p>ICD-10, CPT, and DSM-5-TR codes linked automatically</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <h4>Seamless EHR Integration</h4>
+                        <p>Notes synced to Epic, Cerner, or exported as PDF/HL7</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Section -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value">80%</div>
+                <div class="stat-label">Time Savings</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">120min</div>
+                <div class="stat-label">Max Session Length</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">94%+</div>
+                <div class="stat-label">Billing Accuracy</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">37.7%</div>
+                <div class="stat-label">CAGR Growth</div>
+            </div>
+        </div>
+
+        <!-- Comparison Table -->
+        <div class="panel">
+            <h2>Feature Comparison: Old vs New Paradigm</h2>
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>Feature</th>
+                        <th>Manual Documentation</th>
+                        <th>ClinixAI</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Documentation Time</td>
+                        <td>2-3 hours daily <span class="crossmark">✗</span></td>
+                        <td>Minutes <span class="checkmark">✓</span></td>
+                    </tr>
+                    <tr>
+                        <td>Patient Face Time</td>
+                        <td>Reduced 40% <span class="crossmark">✗</span></td>
+                        <td>Maximized <span class="checkmark">✓</span></td>
+                    </tr>
+                    <tr>
+                        <td>Billing Accuracy</td>
+                        <td>Prone to errors <span class="crossmark">✗</span></td>
+                        <td>94%+ accuracy <span class="checkmark">✓</span></td>
+                    </tr>
+                    <tr>
+                        <td>Coding Automation</td>
+                        <td>Manual lookup <span class="crossmark">✗</span></td>
+                        <td>Auto ICD-10/CPT/DSM-5-TR <span class="checkmark">✓</span></td>
+                    </tr>
+                    <tr>
+                        <td>EHR Integration</td>
+                        <td>Copy-paste <span class="crossmark">✗</span></td>
+                        <td>One-tap sync <span class="checkmark">✓</span></td>
+                    </tr>
+                    <tr>
+                        <td>Compliance</td>
+                        <td>Manual verification <span class="crossmark">✗</span></td>
+                        <td>HIPAA/GDPR/SOC 2 <span class="checkmark">✓</span></td>
+                    </tr>
+                    <tr>
+                        <td>Session Length</td>
+                        <td>N/A <span class="crossmark">✗</span></td>
+                        <td>Up to 120 minutes <span class="checkmark">✓</span></td>
+                    </tr>
+                    <tr>
+                        <td>Cross-Platform</td>
+                        <td>Desktop only <span class="crossmark">✗</span></td>
+                        <td>iOS/Android/Web/Watch <span class="checkmark">✓</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Investment Highlight -->
+        <div class="panel" style="background: linear-gradient(135deg, #1e3a8a 0%, #7c3aed 100%); margin-top: 3rem;">
+            <h2 style="color: #ffffff; text-align: center; font-size: 2rem; margin-bottom: 2rem;">Investment Opportunity</h2>
+            <div style="text-align: center;">
+                <p style="font-size: 1.5rem; color: #ffffff; margin-bottom: 1rem;">37.7% CAGR | $20B+ TAM | Proven Traction</p>
+                <p style="font-size: 1.25rem; color: #cbd5e1; margin-bottom: 2rem;">Join the healthcare AI revolution with ClinixAI</p>
+                <p style="font-size: 1.1rem; color: #94a3b8;">hello@tryclinixai.com | www.tryclinixai.com</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let oldWayInterval, newWayInterval;
+        let oldWayTimer = 0, newWayTimer = 0;
+
+        function startOldWayDemo() {
+            const btn = document.getElementById('oldWayBtn');
+            const text = document.getElementById('oldWayText');
+            const stats = document.getElementById('oldWayStats');
+            
+            btn.disabled = true;
+            stats.style.display = 'block';
+            text.innerHTML = '';
+            oldWayTimer = 0;
+            
+            const content = [
+                'Patient: John Doe, Age 45...',
+                'Chief Complaint: Lower back pain for 3 weeks...',
+                'History: Patient reports onset after lifting heavy objects...',
+                'Physical Exam: Tenderness in L4-L5 region...',
+                'Assessment: Lumbar strain, possibly herniated disc...',
+                'Plan: Prescribe NSAIDs, recommend physical therapy...',
+                'ICD-10: Looking up codes... M54.5...',
+                'CPT: Searching for procedure codes... 99213...'
+            ];
+            
+            let index = 0;
+            
+            oldWayInterval = setInterval(() => {
+                oldWayTimer++;
+                document.getElementById('oldWayTime').textContent = oldWayTimer;
+                
+                if (index < content.length) {
+                    text.innerHTML += content[index] + '<br>';
+                    index++;
+                } else {
+                    clearInterval(oldWayInterval);
+                    text.innerHTML += '<br><span style="color: #f59e0b;">⚠️ Physician spent ' + oldWayTimer + ' seconds typing, looking up codes, and formatting notes</span>';
+                    btn.disabled = false;
+                }
+            }, 1500);
+        }
+
+        function startNewWayDemo() {
+            const btn = document.getElementById('newWayBtn');
+            const content = document.getElementById('newWayContent');
+            const stats = document.getElementById('newWayStats');
+            const audioWave = document.getElementById('audioWave');
+            
+            btn.disabled = true;
+            stats.style.display = 'block';
+            content.innerHTML = '';
+            newWayTimer = 0;
+            audioWave.style.display = 'flex';
+            
+            content.innerHTML = '<p class="pulse" style="color: var(--color-accent);">🎤 Recording consultation...</p>';
+            
+            const loadingBar = document.createElement('div');
+            loadingBar.className = 'loading-bar';
+            loadingBar.innerHTML = '<div class="loading-bar-fill" id="loadingFill"></div>';
+            content.appendChild(loadingBar);
+            
+            newWayInterval = setInterval(() => {
+                newWayTimer++;
+                document.getElementById('newWayTime').textContent = newWayTimer;
+                document.getElementById('loadingFill').style.width = (newWayTimer * 10) + '%';
+                
+                if (newWayTimer === 3) {
+                    content.innerHTML += '<p style="color: var(--color-success);">✅ Audio captured and processed</p>';
+                }
+                
+                if (newWayTimer === 5) {
+                    audioWave.style.display = 'none';
+                    content.innerHTML += '<p style="color: var(--color-accent);">🧠 AI analyzing conversation...</p>';
+                }
+                
+                if (newWayTimer === 8) {
+                    content.innerHTML += '<div class="output-box"><h3>📋 Generated SOAP Note</h3><p><strong>S:</strong> 45yo male presents with 3-week lower back pain onset after lifting heavy objects</p><p><strong>O:</strong> Tenderness L4-L5, limited ROM, no neurological deficits</p><p><strong>A:</strong> Lumbar strain, possible disc herniation</p><p><strong>P:</strong> NSAIDs, physical therapy referral, follow-up 2 weeks</p></div>';
+                }
+                
+                if (newWayTimer === 10) {
+                    content.innerHTML += '<div class="output-box"><h3>💊 Auto-Generated Codes</h3><span class="code-item">ICD-10: M54.5</span><span class="code-item">CPT: 99213</span><span class="code-item">CPT: 97110</span></div>';
+                    
+                    clearInterval(newWayInterval);
+                    content.innerHTML += '<br><p style="color: var(--color-success); font-weight: 600;">✨ Complete in ' + newWayTimer + ' seconds - Physician maintained eye contact with patient throughout</p>';
+                    btn.disabled = false;
+                }
+            }, 1000);
+        }
+
+        // Animate timeline on page load
+        window.addEventListener('load', () => {
+            const timelineItems = document.querySelectorAll('.timeline-item');
+            timelineItems.forEach((item, index) => {
+                setTimeout(() => {
+                    item.classList.add('active');
+                }, index * 300);
+            });
+        });
+    </script>
+</body>
+</html>
